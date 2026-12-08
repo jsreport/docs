@@ -264,6 +264,7 @@ parameters:
 - `extraPdfBuf` -> it can be one buffer representing pdf document, which gets merged into the source or an array of pdf buffers representing individual pages which gets merged into source page by page
 - `options` -> (optional)
   - `mergeToFront` -> boolean that indicates if the pages should be merged in front of the current pages
+  - `pageNum` -> zero-based index of the target page in `sourcePdfBuf`. When `extraPdfBuf` is a single PDF buffer, this overlays its first page on the selected page. With an array of buffers, each array index determines the target page.
   - `pdfAccessibility.enabled` -> if the accessibility tags should be copied during the operation
 
 returns:
