@@ -34,9 +34,9 @@ You can see that this command includes some not very obvious arguments at the fi
 
 We could extend this basic example with some additional options [chrome-pdf](/learn/chrome-pdf) recipe supports. Like changing the chrome paper format:
 ```sh
-jsreport render  
+jsreport render
   --template.engine=none
-  --template.recipe=phantom-pdf
+  --template.recipe=chrome-pdf
   --template.content=test.html
   --template.chrome.format=Tabloid
   --out=out.pdf
@@ -136,4 +136,3 @@ This can be done by following these steps.
 2. Clone jsreport monorepo https://github.com/jsreport/jsreport.
 3. Edit `jsreport.config.json` and include the desired extensions to the property `extensionsList`.
 4. Run `yarn compile`
-

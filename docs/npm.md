@@ -20,6 +20,13 @@ function myHelper() {
 ```
 Note the `jsreport-proxy` is a virtual module automatically provided to your sandbox, you can't install it from the package manager.
 
+The module can also be an [ES module](/learn/templating-engines#es-modules), and you can load a path the package exports.
+```js
+const jsreport = require('jsreport-proxy')
+const { default: got } = await jsreport.npm.require('got@16.2.0')
+const { isEqual } = await jsreport.npm.require('ohash@2.0.12/utils')
+```
+
 ## Use npm module in the template content
 
 The extension exposes custom helper `npmModule` that reads the bundled distribution of the module. The module needs to be specified in the form `[moduleName]@[moduleVersion]`.

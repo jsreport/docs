@@ -634,7 +634,17 @@ Allows to conditionally remove some content from the document. if the value of t
 {{docxRemove v=shouldRemove t="paragraph"}}
 ```
 
-the values for the target attribute `t` are: `paragraph`, `row`, `table`, if not specified the default value for `t` is `paragraph`.
+the values for the target attribute `t` are: `paragraph`, `row`, `column`, `table`, if not specified the default value for `t` is `paragraph`.
+
+The `column` target removes the whole table column that holds the helper call, header included. You can place the call in any cell of the column.
+
+```
+{{docxRemove v=hidePrice t="column"}}
+```
+
+The remaining columns share the width of the removed column, so the table keeps its total width. Rows or tables left without cells are removed too. Tables nested inside cells keep their own columns.
+
+When the call is in a merged cell, only the first column of the merged cell is removed, and the merged cell spans one column less.
 
 ## Custom helpers
 You can implement also your own custom helpers and use them in the word templates. The helpers section can be toggled in the studio using the "show helpers" button.

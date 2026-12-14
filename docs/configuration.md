@@ -186,6 +186,8 @@ or if your certificate is a `.pfx` file then you can use the `pfx` and `passphra
 
 **sandbox.allowedModules** (`array`) - the array of the npm modules (imported with `require`) allowed inside sandboxed code. For example: `allowedModules: ["axios", "lodash"]`. Alternatively, you can enable importing any external module using `allowedModules: "*"`.
 
+**sandbox.isolateModules** (`boolean`) - when `true`, each render loads its own copy of the modules it requires, so renders don't share module state. When `false`, modules load once and later requires use the Node.js cache. Default `true`. Isolation doesn't cover [ES modules](/learn/templating-engines#es-modules), only CJS modules.
+
 **sandbox.cache.max** (`number`) - number of compiled templating engine templates in the cache, default `100`
 
 **sandbox.cache.enabled** (`boolean`) - optionally disable the cache

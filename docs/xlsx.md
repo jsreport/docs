@@ -57,13 +57,43 @@ The principle is simple and works the same in other office based recipes like [d
 
 The recipe transforms these tags using the handlebars engine and produces output xlsx with filled data. Using this approach, you can create dynamic tables with auto determined cell data types and formulas. Using the supported built-in helpers, you can even create charts.
 
-### Loop
+### Loops
 
-|   |  |
+`{{#each}}` inside a single cell works as in any handlebars template, it changes only the text of the cell.
+
+|   |    |
 | - | - |
-| `{{#each numbers}}{{this}}` | `{{/each}}` |
+| `{{#each colors}}{{name}} {{/each}}`  | |
 
-### Vertical Loop (beta)
+A loop can also span cells. For each item, the loop renders a copy of its cells, and the content after them moves down or right, the same as when you insert cells in Excel. Four forms of loops are supported.
+
+#### Row loop
+
+The loop starts and ends in the same row.
+
+|   |  |  |
+| - | - | - |
+| Name | Lastname | Age |
+| `{{#each items}}{{name}}` | `{{lastname}}` | `{{age}}{{/each}}` |
+
+Each item renders a row, and the rows below move down.
+
+#### Block loop
+
+The loop starts and ends in different rows.
+
+|   |  |  |
+| - | - | - |
+| `{{#each items}}` | | |
+| | Name | Lastname |
+| | `{{name}}` | `{{lastname}}` |
+| `{{/each}}` | | |
+
+Each item renders all the rows from the start to the end of the loop, and the rows below move down.
+
+#### Vertical loop
+
+The loop uses `vertical=true`, and starts and ends in the same column.
 
 |   |  |
 | - | - |
@@ -71,7 +101,11 @@ The recipe transforms these tags using the handlebars engine and produces output
 | Lastname | `{{lastname}}` |
 | Age | `{{age}}{{/each}}` |
 
-### Dynamic Cells
+Each item renders a column, and the cells to the right of the loop in the same rows move right.
+
+#### Dynamic cells
+
+The loop uses `cells=`, and the whole loop is in a single cell. The data is an array of rows, and each row is an array of cell values, so the data decides the number of rows and columns produced.
 
 |   |    |
 | - | - |
@@ -128,7 +162,150 @@ You can also use the following Handlebars data variables inside the loop for dyn
 - `@lastColumn` - a `boolean` that will be `true` for the last column in the row being generated
 - `@columnIndex` - a `number` that will contain the current column index in the row being generated, starting from 0
 
+A cell value can also be an object with a `value` property, for example `{ "value": 50 }`.
+
+#### Empty data
+
+When the array has no items, the loop renders its cells once, empty, and nothing moves.
+
+#### Data variables and block params
+
+Inside row, block and vertical loops you can use the usual handlebars data variables (`@index`, `@first`, `@last`), `../` to reach the data outside the loop, and block params, for example `{{#each items as |item|}}{{item.name}}` in the first cell of the loop and `{{item.age}}{{/each}}` in the last one.
+
+#### Cells outside the loop
+
+Cells in the rows of a loop, but outside it, are rendered only once, with the data from outside the loop:
+
+- row loop and dynamic cells: the cells left and right of the loop stay in the first row
+- block loop: the cells left of `{{#each}}` in the start row stay with the first item, the cells right of `{{/each}}` in the end row stay with the last item
+
+|   |  |  |  |
+| - | - | - | - |
+| Total: `{{items.length}}` | `{{#each items}}{{name}}` | `{{price}}{{/each}}` | `{{currency}} |
+
+#### Nesting and conditions
+
+You can nest loops. Block loops can hold row, block, vertical and dynamic loops, and row loops can hold row loops.
+
+|   |  |  |
+| - | - | - |
+| `{{#each categories}}{{name}}` | | |
+| `{{#each posts}}{{name}}` | `{{words}}` | `{{author}}{{/each}}` |
+| `{{/each}}` | | |
+
+Row loops nested in the same row render one row for each item of the inner loop, and the cells of the outer loop repeat in each of these rows.
+
+|   |  |  |  |  |
+| - | - | - | - | - |
+| `{{#each categories}}{{name}}` | `{{#each posts}}{{name}}` | `{{author}}` | `{{/each}}` | `{{/each}}` |
+
+Loops can also hold [conditions](#conditions), and conditions can hold loops.
+
+#### Formulas and merged cells
+
+A formula inside the loop is copied for each item, and its references move with it: `=F3*G3` becomes `=F4*G4` in the next row. Lock a reference with `$` to keep it fixed, `=F3*G$3` becomes `=F4*G$3`.
+
+Formulas outside the loop are updated too. A range that covers the loop cells grows to cover all the rendered cells, `=SUM(E3:E3)` becomes `=SUM(E3:E5)` for three items. A reference to a single loop cell points to the cell of the last item.
+
+Merged cells inside the loop are copied for each item, and merged cells after the loop move with the rest of the content.
+
+#### Limitations
+
+- `{{else}}` is not supported in loops that span cells
+- loops that are not one inside the other can not share a row
+- a vertical loop must start and end in the same column, and it can not hold other loops (only vertical conditions)
+- dynamic cells can not be in a row that holds a row loop
+
+The recipe throws an error that explains the problem when the template breaks one of these rules.
+
 > Hint: Speed up your template development with the [same trick you can use for docx](/learn/docx#development)
+
+### Conditions
+
+`{{#if}}` and `{{#unless}}` inside a single cell work as in any handlebars template, they change only the text of the cell.
+
+|   |    |
+| - | - |
+| `Boris{{#if showLastname}} {{lastname}}{{/if}}`  | |
+
+A condition can also span cells. When the condition is false, its cells are removed and the content after them moves up or left, the same as when you delete cells in Excel. Three forms of conditions are supported.
+
+#### Row condition
+
+The condition starts and ends in the same row.
+
+|   |  |  |
+| - | - | - |
+| `{{#if show}}{{name}}` | `{{lastname}}` | `{{age}}{{/if}}` |
+
+When false, the cells to the right of the condition move left. If no other cells remain in the row, the row is removed and the rows below move up.
+
+#### Block condition
+
+The condition starts and ends in different rows.
+
+|   |  |  |
+| - | - | - |
+| `{{#if show}}` | | |
+| | Name | Lastname |
+| | `{{name}}` | `{{lastname}}` |
+| `{{/if}}` | | |
+
+When false, the rows from the start to the end of the condition are removed and the rows below move up. Cells left of `{{#if}}` in the start row and cells right of `{{/if}}` in the end row are not part of the condition, so they stay.
+
+#### Vertical condition
+
+The condition uses `vertical=true`, and starts and ends in the same column.
+
+|   |  |
+| - | - |
+| Name | `{{#if show vertical=true}}{{name}}` |
+| Lastname | `{{lastname}}` |
+| Age | `{{age}}{{/if}}` |
+
+When false, the cells to the right of the condition in the same rows move left. Use it, for example, to hide a column of a table.
+
+#### Options
+
+- `includeZero=true` - treat `0` as true, the same as in [handlebars](https://handlebarsjs.com/guide/builtin-helpers.html#if)
+- `keepCells=true` - when the condition is false, keep its cells empty instead of removing them, so nothing moves. The value can come from data (`keepCells=keepEmptyCells`), and it must be a boolean
+
+|   |  |  |
+| - | - | - |
+| Name | `{{#if showPrice vertical=true keepCells=true}}Price` | Qty |
+| `{{name}}` | `{{price}}{{/if}}` | `{{qty}}` |
+
+#### Nesting and loops
+
+You can nest conditions, put conditions inside loops and loops inside conditions.
+
+|   |  |
+| - | - |
+| `{{#if showItems}}Items` | |
+| `{{#each items}}{{name}}` | `{{price}}{{/each}}` |
+| `Count: {{items.length}}{{/if}}` | |
+
+A condition that covers all the cells of a row loop renders only the rows of the items that meet it.
+
+|   |  |
+| - | - |
+| Name | Price |
+| `{{#each items}}{{#if (eq type 'food')}}{{name}}` | `{{price}}{{/if}}{{/each}}` |
+| Total | |
+
+#### Formulas
+
+Formulas that point to cells moved by a condition are updated. When a formula points to a cell the condition removed, its reference becomes `#REF!`, and a range shrinks to the cells that remain, the same as in Excel.
+
+#### Limitations
+
+- `{{else}}` and `{{else if}}` are not supported in conditions that span cells, we plan to introduce in the future a more easy way to define conditionals blocks of content. until then, use `{{#unless}}` or a second condition instead
+- `{{#if}}` must be at the start of its cell and `{{/if}}` at the end of its cell
+- inside a vertical loop, use only vertical conditions (`vertical=true`)
+- merged cells can not cross the start or end of a condition
+- a condition can not start or end in a row that holds a loop the condition doesn't contain
+
+The recipe throws an error that explains the problem when the template breaks one of these rules.
 
 ### Examples generation
 

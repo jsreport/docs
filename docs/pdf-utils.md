@@ -148,7 +148,7 @@ handlebars:
 jsrender:
 
 ```html
-{{pdfAddPageItem name="Jan" age=33 /}}
+{{pdfCreatePagesGroup name="Jan" age=33 /}}
 ```
 
 ## ToC - table of contents
@@ -238,7 +238,7 @@ returns:
 
 parameters:
 - `sourcePdfBuf` -> pdf buffer to which to prepend the second param
-- `prependedPdfBuf` -> pdf buffer prepended before source    
+- `prependedPdfBuf` -> pdf buffer prepended before source
 - `options` -> (optional)
   - `pdfAccessibility.enabled` -> if the accessibility tags should be copied during the operation
 
@@ -251,7 +251,7 @@ parameters:
 - `sourcePdfBuf` -> pdf buffer to which to append the second param
 - `appendedPdfBuf` -> pdf buffer appended after source
 - `options` -> (optional)
-  - `appendAfterPageNumber` -> the number of page from `sourcePdfBuf` which the pages from `appendedPdfBuf` should be inserted after    
+  - `appendAfterPageNumber` -> the number of page from `sourcePdfBuf` which the pages from `appendedPdfBuf` should be inserted after
   - `pdfAccessibility.enabled` -> if the accessibility tags should be copied during the operation
 
 returns:
@@ -340,12 +340,12 @@ Behavior differs according to passwords you provide:
 
 Additionally, you can select specific permissions:
 
-**printing** - `notAllowed` |  `lowResolution` | `highResolution`    
-**modifying** - `true` | `false`    
-**copying** - `true` | `false`    
-**annotating** - `true` | `false`    
-**fillingForms** - `true` | `false`     
-**contentAccessibility** - `true` | `false`     
+**printing** - `notAllowed` |  `lowResolution` | `highResolution`
+**modifying** - `true` | `false`
+**copying** - `true` | `false`
+**annotating** - `true` | `false`
+**fillingForms** - `true` | `false`
+**contentAccessibility** - `true` | `false`
 **documentAssembly** - `true` | `false`
 
 The complete details can be found in the [pdf specification here](https://www.adobe.com/content/dam/acom/en/devnet/pdf/pdfs/PDF32000_2008.pdf#page=63).
@@ -454,10 +454,10 @@ The pdf utils may compress the final pdf and reduce its size. This can be enable
 This is currently in beta, please don't hesitate to report issues.
 
 ```js
-{  
-	"template":  {  
+{
+	"template":  {
 		...
-		"pdfCompression":  { 
+		"pdfCompression":  {
 			 "enabled":  true
 		}
 	}
@@ -512,15 +512,15 @@ Example:
 
 The helper call common arguments are the following:
 
-**name** `(required)` - the field identification    
-**type** `(required)` - currently supported text, button, combo    
-**width** `(required)` - the field width, needs to be in `px`    
-**height** `(required)` - the field height, needs to be in `px`    
-**color** - the [color string](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) css style for text color    
-**backgroundColor** - the [color string](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) css style for background color    
-**border** - the pdf like border definition, defaults to "0,0,0". Please refer to the [pdf spec](https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf#page=392)     
-**fontFamily** - the font isn't inherited from the outer text at this moment and if you want to use a specific font, you need to set here one of the [pdf standard fonts]    (https://kbpdfstudio.qoppa.com/standard-14-pdf-fonts/). The custom embedded fonts aren't supported in fields at this moment    
-**fontSize** - the text size, needs to be in `px`. The default size is computed to fit the field height and width    
+**name** `(required)` - the field identification
+**type** `(required)` - currently supported text, button, combo
+**width** `(required)` - the field width, needs to be in `px`
+**height** `(required)` - the field height, needs to be in `px`
+**color** - the [color string](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) css style for text color
+**backgroundColor** - the [color string](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) css style for background color
+**border** - the pdf like border definition, defaults to "0,0,0". Please refer to the [pdf spec](https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf#page=392)
+**fontFamily** - the font isn't inherited from the outer text at this moment and if you want to use a specific font, you need to set here one of the [pdf standard fonts]    (https://kbpdfstudio.qoppa.com/standard-14-pdf-fonts/). The custom embedded fonts aren't supported in fields at this moment
+**fontSize** - the text size, needs to be in `px`. The default size is computed to fit the field height and width
 **textAlign** - one of the left, center, right
 
 
@@ -529,12 +529,12 @@ The helper call common arguments are the following:
  {{{pdfFormField name='firstName' color='#FF0000' required=true type='text' width='200px' height='20px'}}}
  ```
 
-**value** - the visible value     
-**defaultValue** - value stored in form, when nothing is filled, this value isn't visible    
-**readOnly** - bool if the field is read only    
-**required** - bool if the field is required    
-**multiline** - bool  for multiline text fields    
-**password** - bool for password like text fields    
+**value** - the visible value
+**defaultValue** - value stored in form, when nothing is filled, this value isn't visible
+**readOnly** - bool if the field is read only
+**required** - bool if the field is required
+**multiline** - bool  for multiline text fields
+**password** - bool for password like text fields
 
 #### Formatting
 The text fields can be quickly formatted using the following `pdfFormField` arguments.
@@ -563,10 +563,10 @@ The text fields can be quickly formatted using the following `pdfFormField` argu
 
 ##### Number and percent
 
-**formatFractionalDigits** - the number of places after the decimal point    
-**formatSepComma** - bool if pdf should display a comma separator, otherwise do not display a separator.    
-**formatNegStyle**  the value must be one of `MinusBlack` , `Red`,  `ParensBlack`, `ParensRed`    
-**formatCurrency**  a currency symbol to display    
+**formatFractionalDigits** - the number of places after the decimal point
+**formatSepComma** - bool if pdf should display a comma separator, otherwise do not display a separator.
+**formatNegStyle**  the value must be one of `MinusBlack` , `Red`,  `ParensBlack`, `ParensRed`
+**formatCurrency**  a currency symbol to display
 **formatCurrencyPrepend**  set to true to prepend the currency symbol
 
 ### Combo field
@@ -582,8 +582,8 @@ The combo field additionally requires the `items` attribute. That can be a strin
 {{{pdfFormField name='btn2' type='button' action='reset' label='reset' width='200px' height='50px'}}}
 ```
 
-**action** - submit/reset    
-**label** - text on the button    
+**action** - submit/reset
+**label** - text on the button
 **url** - url where to send the form after submit
 
 The submit button can additionally include one or more submit flags. Please see the description in the [pdf specification here](https://www.adobe.com/content/dam/acom/en/devnet/pdf/pdfs/PDF32000_2008.pdf#page=459).
@@ -665,7 +665,7 @@ The extension features can be used also directly through API without a need to u
 	"recompressStreams": true,
 	"convertImagesToJpeg": true,
 	"removeEffects": true
-    }    
+    }
   },
   "options": {
     "pdfUtils": {

@@ -2,9 +2,9 @@
 
 > jsreport browser client
 
-## Installing 
+## Installing
 
-With bundler:    
+With bundler:
 
 ```
 npm i @jsreport/browser-client
@@ -23,13 +23,13 @@ From CDN:
 
 ## Using
 
-Render stored template with specified input data:    
+Render stored template with specified input data:
 
 ```js
 jsreport.serverUrl = 'http://myjsreport.com'
 const report = await jsreport.render({
   template: {
-    name: 'myTemplate'    
+    name: 'myTemplate'
   },
   data: {
     someData: 'hello'
@@ -42,7 +42,7 @@ report.download('myreport.pdf')
 report.openInWindow({ title: 'myreport' })
 ```
 
-You can also render a template specifying its whole definition. See the [API documentation](/learn/api) for details:    
+You can also render a template specifying its whole definition. See the [API documentation](/learn/api) for details:
 
 ```js
 jsreport.serverUrl = 'http://myjsreport.com'
@@ -59,7 +59,7 @@ const report = await jsreport.render({
 report.download('myreport.pdf')
 ```
 
-The custom headers, like authorization, can be globaly passed to `jsreport.headers`:    
+The custom headers, like authorization, can be globaly passed to `jsreport.headers`:
 
 ```js
 jsreport.headers['Authorization'] = "Basic " + btoa("admin:password")
@@ -71,8 +71,9 @@ The render output includes the following methods
 // download output content to file
 download(fileName)
 
-// open content in new window, optionaly specify javascript window.open paramaters
+// open content in new window, optionally specify javascript window.open parameters
 // the cleanInterval is used to for the resources cleanup after the window is closed and defaults to 5000ms
+// browsers that can't display pdf (like chrome on android) download the pdf instead, and the promise resolves to null
 Promise<Window> openInWindow({ windowName, title, windowFeatures, cleanInterval})
 
 // get output content as string
@@ -93,12 +94,12 @@ Response response
 ## Limitation
 When using the `openInWindow` to display pdf in the new tab, you can't set the pdf file name the browser will use when the user clicks the download button in the browser's pdf reader. This is the limitation that has no solution when using the async `jsreport.render` which relies on the javascript `fetch` and `Blob`.
 
-For this reason the jsreport browser clients implements aslo synchronous approach using hidden form submit for opening output in the new tab. 
+For this reason the jsreport browser clients implements aslo synchronous approach using hidden form submit for opening output in the new tab.
 ```js
-jsreport.openInNewWindow({ 
-    title: 'tab title' , 
+jsreport.openInNewWindow({
+    title: 'tab title' ,
     filename: 'myreport.pdf'
- }, { 
+ }, {
     template: { name: 'your template' }
 })
 ```
@@ -106,7 +107,7 @@ However, on the other side, this approach doesn't support sending custom headers
 
 
 ```js
-jsreport.download('myreport.pdf', { 
+jsreport.download('myreport.pdf', {
     template: { name: 'your template' }
 })
 ```
@@ -114,22 +115,22 @@ jsreport.download('myreport.pdf', {
 ## Pdf preview
 
 ```html
-<object id="pdfPreview" data="" width="800" height="500"> 
+<object id="pdfPreview" data="" width="800" height="500">
 </object>
 
 <script>
-    async function preview() {        
+    async function preview() {
         const report = await jsreport.render({
             template: {
                 name: 'mytemplate'
                 pdfMeta: {
                     title: 'my report'
-                }       
-            }             
+                }
+            }
         })
         document.getElementById('pdfPreview').data = await report.toObjectURL()
     }
-    
+
     preview().catch(console.error)
 </script>
 ```
