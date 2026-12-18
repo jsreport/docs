@@ -297,6 +297,22 @@ Finally there is a third option, you can connect to an existing instance chrome 
 }
 ```
 
+### Hosted Chrome with an authenticated endpoint
+
+If your Chrome host gives you a browser-level WebSocket URL with a credential in the path or query string, store the full URL in a deployment secret. The [Cloudbrowser connection guide](https://cloudbrowser.tv/docs/connections) shows an example of obtaining a browser-level URL from a hosted Chrome service.
+
+With `CHROME_CDP_URL` set by your deployment, jsreport can read the URL at startup through its [nested environment variables](/learn/configuration#environment-variables).
+
+```sh
+chrome_strategy=connect \
+chrome_connectOptions_browserWSEndpoint="$CHROME_CDP_URL" \
+jsreport start
+```
+
+Keep the endpoint's path and query string intact. If a connection fails, redact the URL before sharing the error output.
+
+After a successful report, jsreport closes the report's page and disconnects. The Chrome instance stays running and its lifetime remains under the control of your Chrome host.
+
 ## Debugging
 
 In many cases, you can switch to the [html recipe](/learn/html) and debug the output using the F12 browser's tool just like any other page.
